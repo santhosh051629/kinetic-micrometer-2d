@@ -1,0 +1,923 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G1138 - Kinetic Micrometer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap');
+
+:root{
+ --bg:#091116;
+ --panel:#142128;
+ --line:#34494c;
+ --lime:#c8f169;
+ --gold:#e5b875;
+ --cyan:#69d5d1;
+ --red:#ff6e64;
+ --text:#e9eadc;
+ --muted:#8b9c9b;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Manrope,sans-serif;min-height:100vh;
+ background-image:radial-gradient(ellipse at 50% 0%,#263b3a 0%,#101b20 55%,#080e12 100%);
+}
+button{font-family:inherit;cursor:pointer}
+.app{max-width:1250px;margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.logo{display:flex;align-items:center;gap:13px}
+.logo-icon{font-size:35px;color:var(--lime)}
+h1{font:800 29px 'Barlow Condensed';letter-spacing:2px;margin:0}
+h1 span{color:var(--lime)}
+.subtitle{font:9px 'DM Mono';color:var(--muted);letter-spacing:2px;margin-top:4px}
+.header-actions{display:flex;gap:8px}
+.small-btn{
+ background:#1b2a30;border:1px solid var(--line);color:white;
+ padding:10px 14px;border-radius:5px;
+}
+.small-btn:hover{border-color:var(--lime);color:var(--lime)}
+.game-shell{background:#111c21;border:1px solid var(--line);padding:10px;border-radius:10px;box-shadow:0 25px 80px #0008}
+.game-area{position:relative;overflow:hidden;border-radius:6px;background:#17262b}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.overlay{
+ position:absolute;inset:0;background:#071015dc;
+ backdrop-filter:blur(7px);display:flex;align-items:center;
+ justify-content:center;text-align:center;padding:20px;
+}
+.overlay.hidden{display:none}
+.dialog{max-width:550px}
+.eyebrow{font:11px 'DM Mono';letter-spacing:3px;color:var(--lime)}
+.dialog h2{font:800 clamp(32px,6vw,58px) 'Barlow Condensed';line-height:.95;margin:16px 0}
+.dialog p{font-size:13px;line-height:1.8;color:#aebbb6}
+.primary{
+ background:var(--lime);color:#172012;border:0;padding:14px 27px;
+ border-radius:4px;font-weight:800;letter-spacing:1px;margin-top:15px;
+ box-shadow:0 4px 0 #77933b;
+}
+.primary:hover{transform:translateY(-2px)}
+.hud{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:14px 5px 5px}
+.stat{padding:5px 13px;border-right:1px solid var(--line)}
+.stat small{display:block;font:9px 'DM Mono';color:var(--muted);margin-bottom:5px}
+.stat strong{font:600 14px 'DM Mono';color:var(--lime)}
+.meter{height:4px;background:#2b3b3d;margin-top:7px;border-radius:5px;overflow:hidden}
+.meter div{height:100%;width:0%;background:var(--lime);transition:width .2s}
+.control-area{
+ display:grid;grid-template-columns:1fr 1.2fr 1fr;
+ gap:15px;align-items:center;margin-top:13px;
+ background:linear-gradient(110deg,#18272c,#101b20);
+ border:1px solid var(--line);border-radius:8px;padding:17px;
+}
+.control-heading{font:700 13px 'Barlow Condensed';letter-spacing:1px}
+.control-desc{font:10px 'DM Mono';color:var(--muted);line-height:1.7;margin-top:5px}
+.dial-control{display:flex;align-items:center;justify-content:center;gap:13px}
+.dial{
+ width:94px;height:94px;border-radius:50%;
+ display:grid;place-items:center;
+ background:repeating-conic-gradient(#9eae91 0deg 2deg,transparent 2deg 12deg),#293b3c;
+ border:4px solid #8b9b88;
+ box-shadow:0 0 0 5px #10191d,0 0 25px #c8f16922;
+}
+.dial-inner{
+ width:68px;height:68px;border-radius:50%;background:#10191c;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.dial-inner small{font:7px 'DM Mono';color:var(--muted)}
+.dial-inner strong{font:700 23px 'DM Mono';color:var(--lime)}
+.dial-btn{
+ width:37px;height:37px;border-radius:50%;background:#24373b;
+ border:1px solid #6b8077;color:white;font-size:21px;
+}
+.dial-btn:hover{border-color:var(--lime);color:var(--lime)}
+.dial-btn:disabled{opacity:.25;cursor:not-allowed}
+.lever-area{text-align:right}
+.release-btn{
+ background:#263c38;border:1px solid var(--lime);color:var(--lime);
+ padding:12px 20px;border-radius:4px;font-weight:800;letter-spacing:1px;
+}
+.release-btn:hover{background:var(--lime);color:#111}
+.release-btn:disabled{opacity:.3;cursor:not-allowed}
+.submerged{color:var(--red)!important}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}
+.panel{background:#121e23;border:1px solid var(--line);border-radius:7px;padding:17px}
+.panel-title{font:10px 'DM Mono';color:var(--lime);letter-spacing:2px}
+.panel h3{font:700 19px 'Barlow Condensed';margin:10px 0 5px}
+.panel p{font-size:11px;line-height:1.7;color:#a5b2ad;margin:0}
+.notes{padding:0;list-style:none;margin:10px 0 0}
+.notes li{font-size:10px;color:#aab7b0;margin:8px 0}
+.notes span{color:var(--gold);font-family:'DM Mono';margin-right:8px}
+footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mono';margin:17px 3px}
+@media(max-width:700px){
+ .app{padding:8px}
+ h1{font-size:21px}
+ .subtitle{font-size:7px}
+ .logo-icon{font-size:25px}
+ .header-actions{gap:4px}
+ .small-btn{padding:8px;font-size:11px}
+ .hud{grid-template-columns:repeat(2,1fr)}
+ .stat{border:0}
+ .control-area{grid-template-columns:1fr;text-align:center}
+ .lever-area{text-align:center}
+ .bottom{grid-template-columns:1fr}
+ footer{font-size:7px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">
+  <div class="logo-icon">⚙</div>
+  <div>
+   <h1>KINETIC <span>MICROMETER</span></h1>
+   <div class="subtitle">G1138 // WIND-POWERED KINETIC SYSTEMS</div>
+  </div>
+ </div>
+ <div class="header-actions">
+  <button class="small-btn" onclick="toggleSound()" id="soundButton">♪ SOUND</button>
+  <button class="small-btn" onclick="restart()">↻ RESTART</button>
+ </div>
+</header>
+
+<section class="game-shell">
+ <div class="game-area">
+  <canvas id="game" width="1100" height="620"></canvas>
+  <div class="overlay" id="overlay">
+   <div class="dialog">
+    <div class="eyebrow">G1138 • KINETIC SYSTEMS LAB</div>
+    <h2 id="overlayTitle">KINETIC<br>MICROMETER</h2>
+    <p id="overlayText">
+     Master the momentum-crank micrometer.
+     Calibrate narrow bridges, guide rolling marbles
+     and survive the rising water and stalling gusts.
+    </p>
+    <button class="primary" id="mainButton" onclick="mainAction()">START LEVEL 1 →</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="hud">
+  <div class="stat">
+   <small>LEVEL</small>
+   <strong id="levelText">01 / 02</strong>
+  </div>
+  <div class="stat">
+   <small>MARBLES SAVED</small>
+   <strong id="marbleText">0 / 3</strong>
+  </div>
+  <div class="stat">
+   <small>WATER LEVEL</small>
+   <strong id="waterText">LOW</strong>
+   <div class="meter"><div id="waterMeter"></div></div>
+  </div>
+  <div class="stat">
+   <small>WIND POWER</small>
+   <strong id="windText">100%</strong>
+   <div class="meter"><div id="windMeter"></div></div>
+  </div>
+  <div class="stat">
+   <small>ELAPSED TIME</small>
+   <strong id="timeText">00:00</strong>
+  </div>
+ </div>
+</section>
+
+<section class="control-area">
+ <div>
+  <div class="control-heading">MOMENTUM-CRANK CONTROL</div>
+  <div class="control-desc">
+   Turn the screw-thimble to calibrate<br>
+   the narrow marble bridge.
+  </div>
+ </div>
+
+ <div class="dial-control">
+  <button class="dial-btn" id="minus" onclick="turnDial(-1)">−</button>
+  <div class="dial">
+   <div class="dial-inner">
+    <small>MICRONS</small>
+    <strong id="dialValue">50</strong>
+    <small id="dialStatus">UNLOCKED</small>
+   </div>
+  </div>
+  <button class="dial-btn" id="plus" onclick="turnDial(1)">+</button>
+ </div>
+
+ <div class="lever-area">
+  <button class="release-btn" id="release" onclick="releaseMarble()">RELEASE MARBLE →</button>
+  <div class="control-desc" id="leverStatus">CONTROL LEVER ACTIVE</div>
+ </div>
+</section>
+
+<section class="bottom">
+ <article class="panel">
+  <div class="panel-title">MISSION OBJECTIVE // 01</div>
+  <h3 id="missionTitle">Calibrate the first bridge</h3>
+  <p id="missionDescription">
+   Align the micrometer with the correct range.
+   Release each marble and guide it safely across the bridge.
+  </p>
+ </article>
+ <article class="panel">
+  <div class="panel-title">MECHANICAL FIELD NOTES</div>
+  <ul class="notes">
+   <li><span>01</span> Use the dial to adjust bridge width.</li>
+   <li><span>02</span> Keep the micrometer inside the green calibration zone.</li>
+   <li><span>03</span> Rising water can submerge the lower control levers.</li>
+   <li><span>04</span> Level 2 has stalling gust lulls every ten seconds.</li>
+  </ul>
+ </article>
+</section>
+
+<footer>
+ <span>G1138 // MECHANICAL ENGINEERING CHALLENGE</span>
+ <span>CALIBRATE • RELEASE • SURVIVE</span>
+</footer>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const W=1100,H=620;
+
+const levels={
+ 1:{
+  count:3,
+  target:50,
+  tolerance:8,
+  waterSpeed:1.15,
+  windSpeed:1,
+  name:"CONTROLLED TUTORIAL ROOM",
+  description:"Master basic micrometer alignment. Calibrate narrow bridges for rolling marbles before stalling gust lulls begin cycling."
+ },
+ 2:{
+  count:5,
+  target:56,
+  tolerance:7,
+  waterSpeed:2.25,
+  windSpeed:1,
+  name:"HIGH-PRESSURE FINALE",
+  description:"Combine momentum-crank control with moving stalling gust lulls. Water rises and submerges lower control levers every ten seconds."
+ }
+};
+
+let level=1;
+let running=false;
+let finished=false;
+let success=false;
+let time=0;
+let water=0;
+let wind=100;
+let dial=50;
+let dialVelocity=0;
+let last=0;
+let marbles=[];
+let sparks=[];
+let particles=[];
+let delivered=0;
+let released=0;
+let soundEnabled=true;
+let audio=null;
+let gust=0;
+let animationTime=0;
+
+function cfg(){return levels[level]}
+
+function reset(){
+ running=false;
+ finished=false;
+ success=false;
+ time=0;
+ water=0;
+ wind=100;
+ dial=50;
+ dialVelocity=0;
+ delivered=0;
+ released=0;
+ gust=0;
+ marbles=[];
+ sparks=[];
+ particles=[];
+
+ updateUI();
+ draw();
+
+ document.getElementById("overlayTitle").innerHTML=
+  level===1?"KINETIC<br>MICROMETER":"PRESSURE<br>CHAMBER";
+
+ document.getElementById("overlayText").textContent=
+  cfg().description;
+
+ document.getElementById("mainButton").textContent=
+  "START LEVEL "+level+" →";
+
+ document.getElementById("overlay").classList.remove("hidden");
+}
+
+function updateUI(){
+ document.getElementById("levelText").textContent=
+  "0"+level+" / 02";
+
+ document.getElementById("marbleText").textContent=
+  delivered+" / "+cfg().count;
+
+ document.getElementById("dialValue").textContent=
+  Math.round(dial);
+
+ document.getElementById("waterMeter").style.width=
+  water+"%";
+
+ document.getElementById("windMeter").style.width=
+  wind+"%";
+
+ document.getElementById("waterText").textContent=
+  water<30?"LOW":water<65?"RISING":"CRITICAL";
+
+ document.getElementById("windText").textContent=
+  Math.round(wind)+"%";
+
+ document.getElementById("dialStatus").textContent=
+  calibrated()?"ALIGNED":"ADJUST";
+
+ document.getElementById("dialStatus").style.color=
+  calibrated()?"#c8f169":"#ff9b55";
+
+ document.getElementById("timeText").textContent=
+  String(Math.floor(time/60)).padStart(2,"0")+":"+
+  String(Math.floor(time%60)).padStart(2,"0");
+
+ const submerged=water>=70;
+
+ document.getElementById("leverStatus").textContent=
+  submerged?"LEVER SUBMERGED!":"CONTROL LEVER ACTIVE";
+
+ document.getElementById("leverStatus").className=
+  submerged?"control-desc submerged":"control-desc";
+
+ document.getElementById("minus").disabled=submerged;
+ document.getElementById("plus").disabled=submerged;
+ document.getElementById("release").disabled=
+  submerged||!running||released>=cfg().count||
+  marbles.some(m=>m.active);
+
+ document.getElementById("release").textContent=
+  submerged?"LEVER SUBMERGED":
+  released>=cfg().count?"ALL RELEASED":
+  "RELEASE MARBLE →";
+}
+
+function calibrated(){
+ return Math.abs(dial-cfg().target)<=cfg().tolerance;
+}
+
+function startGame(){
+ if(finished)return;
+ running=true;
+ document.getElementById("overlay").classList.add("hidden");
+ last=performance.now();
+ requestAnimationFrame(loop);
+}
+
+function mainAction(){
+ if(finished&&success&&level===1){
+  level=2;
+  reset();
+  return;
+ }
+ if(finished&&level===2){
+  level=1;
+  reset();
+  return;
+ }
+ if(finished&&!success){
+  reset();
+  return;
+ }
+ startGame();
+}
+
+function restart(){reset()}
+
+function turnDial(direction){
+ if(!running||water>=70)return;
+
+ // Momentum-crank: turning builds momentum.
+ dialVelocity+=direction*1.5;
+ dialVelocity=Math.max(-8,Math.min(8,dialVelocity));
+
+ dial+=direction*1.5;
+ dial=Math.max(30,Math.min(76,dial));
+
+ updateUI();
+ tone(300+Math.abs(dialVelocity)*30,.035);
+}
+
+function releaseMarble(){
+ if(!running||water>=70)return;
+ if(released>=cfg().count)return;
+ if(marbles.some(m=>m.active))return;
+
+ released++;
+
+ marbles.push({
+  x:115,
+  y:280,
+  vx:0,
+  vy:0,
+  active:true,
+  fallen:false,
+  trail:[],
+  wobble:Math.random()*10
+ });
+
+ updateUI();
+ tone(470,.08);
+}
+
+window.addEventListener("keydown",e=>{
+ if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+
+ if(e.key==="ArrowLeft")turnDial(-1);
+ if(e.key==="ArrowRight")turnDial(1);
+ if(e.code==="Space"){
+  if(!running&&!finished)startGame();
+  else releaseMarble();
+ }
+ if(e.key.toLowerCase()==="r")reset();
+});
+
+function tone(freq,duration){
+ if(!soundEnabled)return;
+ try{
+  if(!audio)audio=new AudioContext();
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(.035,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.start();
+  osc.stop(audio.currentTime+duration);
+ }catch(e){}
+}
+
+function toggleSound(){
+ soundEnabled=!soundEnabled;
+ document.getElementById("soundButton").textContent=
+  soundEnabled?"♪ SOUND":"× SOUND";
+}
+
+function loop(now){
+ if(!running)return;
+
+ let dt=Math.min((now-last)/1000,.035);
+ last=now;
+
+ update(dt);
+ draw();
+
+ if(running)requestAnimationFrame(loop);
+}
+
+function update(dt){
+ time+=dt;
+ animationTime+=dt;
+
+ const c=cfg();
+
+ // Rising water
+ water=Math.min(100,water+c.waterSpeed*dt);
+
+ // Wind-powered sculptures
+ wind=75+25*Math.sin(time*.7);
+
+ // Level 2: stalling gust every 10 seconds
+ if(level===2){
+  const phase=time%10;
+  gust=phase>=7?1:0;
+
+  if(gust){
+   wind=Math.max(12,wind-45);
+   if(Math.random()<dt*10){
+    particles.push({
+     x:Math.random()*1100,
+     y:120+Math.random()*100,
+     vx:-100-Math.random()*100,
+     life:1,
+     type:"gust"
+    });
+   }
+  }
+ }else{
+  gust=0;
+ }
+
+ // Dial momentum gradually slows down.
+ dialVelocity*=Math.pow(.90,dt*60);
+
+ // Water submerges lower levers.
+ updateUI();
+
+ for(const m of marbles){
+  if(!m.active)continue;
+
+  const aligned=calibrated();
+
+  const gustFactor=gust?0.45:1;
+  const power=wind/100;
+
+  // Rolling marble momentum.
+  if(aligned){
+   m.vx+=(65+power*45)*dt*gustFactor;
+  }else{
+   m.vx+=12*dt;
+   m.vy+=22*dt;
+  }
+
+  m.vx=Math.min(m.vx,155);
+  m.x+=m.vx*dt;
+
+  if(!aligned){
+   m.y+=m.vy*dt;
+   m.y+=Math.sin(time*10+m.wobble)*.6;
+  }else{
+   m.y=280+Math.sin(m.x*.015)*3;
+  }
+
+  m.trail.push({x:m.x,y:m.y});
+  if(m.trail.length>14)m.trail.shift();
+
+  if(m.y>440||m.x>820&&!aligned){
+   m.active=false;
+   m.fallen=true;
+   burst(m.x,m.y,"#ff6e64");
+   tone(130,.2);
+   continue;
+  }
+
+  if(m.x>=970){
+   m.active=false;
+   delivered++;
+   burst(m.x,m.y,"#c8f169");
+   tone(650,.15);
+  }
+ }
+
+ // Gust particles
+ for(const p of particles){
+  p.x+=p.vx*dt;
+  p.life-=dt;
+ }
+ particles=particles.filter(p=>p.life>0);
+
+ for(const p of sparks){
+  p.x+=p.vx*dt;
+  p.y+=p.vy*dt;
+  p.life-=dt;
+ }
+ sparks=sparks.filter(p=>p.life>0);
+
+ updateUI();
+
+ if(water>=100){
+  finish(false,"FLOOD OVERRIDE","Rising water submerged the kinetic system.");
+  return;
+ }
+
+ if(released===c.count&&!marbles.some(m=>m.active)){
+  if(delivered===c.count){
+   finish(true,"CALIBRATION COMPLETE","Every marble crossed the bridge successfully.");
+  }else{
+   finish(false,"BRIDGE FAILURE","Some marbles fell. Improve your micrometer alignment.");
+  }
+ }
+}
+
+function burst(x,y,color){
+ for(let i=0;i<22;i++){
+  sparks.push({
+   x,y,
+   vx:(Math.random()-.5)*180,
+   vy:(Math.random()-.5)*180,
+   life:.4+Math.random()*.6,
+   color
+  });
+ }
+}
+
+function finish(ok,title,description){
+ running=false;
+ finished=true;
+ success=ok;
+
+ document.getElementById("overlayTitle").textContent=title;
+ document.getElementById("overlayText").textContent=description;
+
+ if(ok&&level===1){
+  document.getElementById("mainButton").textContent="ENTER LEVEL 2 →";
+ }else if(ok){
+  document.getElementById("mainButton").textContent="PLAY AGAIN →";
+ }else{
+  document.getElementById("mainButton").textContent="RETRY LEVEL →";
+ }
+
+ document.getElementById("overlay").classList.remove("hidden");
+ tone(ok?780:150,.3);
+}
+
+function gear(x,y,r,rotation){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(rotation);
+ ctx.fillStyle="#62766a";
+ ctx.strokeStyle="#a4b58d";
+ ctx.lineWidth=3;
+
+ ctx.beginPath();
+ for(let i=0;i<32;i++){
+  let a=i*Math.PI/16;
+  let radius=i%2?r*.83:r;
+  let px=Math.cos(a)*radius;
+  let py=Math.sin(a)*radius;
+  if(i===0)ctx.moveTo(px,py);
+  else ctx.lineTo(px,py);
+ }
+ ctx.closePath();
+ ctx.fill();
+ ctx.stroke();
+
+ ctx.fillStyle="#1c2b2e";
+ ctx.beginPath();
+ ctx.arc(0,0,r*.4,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.strokeStyle="#c8f169";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.arc(0,0,r*.18,0,Math.PI*2);
+ ctx.stroke();
+ ctx.restore();
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+
+ const bg=ctx.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,"#304449");
+ bg.addColorStop(.5,"#1a3033");
+ bg.addColorStop(1,"#101c20");
+ ctx.fillStyle=bg;
+ ctx.fillRect(0,0,W,H);
+
+ // Background architecture
+ for(let i=0;i<10;i++){
+  const x=i*120;
+  ctx.fillStyle=i%2?"#1b3032":"#223b3b";
+  ctx.fillRect(x,90,90,370);
+
+  ctx.fillStyle="#42534a";
+  ctx.fillRect(x+15,115,8,30);
+  ctx.fillRect(x+42,115,8,30);
+  ctx.fillRect(x+15,165,8,30);
+ }
+
+ // Factory windows
+ for(let i=0;i<12;i++){
+  ctx.fillStyle="#d0b777";
+  ctx.globalAlpha=.12+Math.sin(time+i)*.05;
+  ctx.fillRect(i*95+25,130,18,30);
+ }
+ ctx.globalAlpha=1;
+
+ // Kinetic gears
+ gear(80,390,55,time*.6);
+ gear(1000,400,82,-time*.5);
+ gear(515,100,35,time);
+
+ // Wind turbine sculptures
+ for(let i=0;i<3;i++){
+  let x=230+i*320;
+  ctx.strokeStyle="#94a68f";
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(x,100);
+  ctx.lineTo(x,215);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(x,100);
+  ctx.rotate(time*(i%2?-.8:1)*(gust?.4:1));
+
+  for(let j=0;j<3;j++){
+   ctx.rotate(Math.PI*2/3);
+   ctx.fillStyle="#b7c89c";
+   ctx.beginPath();
+   ctx.moveTo(0,0);
+   ctx.lineTo(-9,-66);
+   ctx.lineTo(9,-66);
+   ctx.closePath();
+   ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.fillStyle="#c8f169";
+  ctx.beginPath();
+  ctx.arc(x,100,6,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Bridge supports
+ ctx.fillStyle="#6e755c";
+ ctx.fillRect(90,280,28,170);
+ ctx.fillRect(955,280,28,170);
+
+ ctx.fillStyle="#b78d5c";
+ ctx.fillRect(75,445,58,15);
+ ctx.fillRect(940,445,58,15);
+
+ // Bridge calibration
+ const target=cfg().target;
+ const width=calibrated()?125:80;
+ const bridgeColor=calibrated()?"#c8f169":"#c49c69";
+
+ ctx.fillStyle="#8e7858";
+ ctx.fillRect(110,275,365,17);
+ ctx.fillRect(725,275,240,17);
+
+ ctx.fillStyle="#d6b77d";
+ ctx.fillRect(110,270,365,5);
+ ctx.fillRect(725,270,240,5);
+
+ // Adjustable narrow bridge
+ ctx.fillStyle=bridgeColor;
+ ctx.fillRect(475,275,250,17);
+
+ ctx.fillStyle=calibrated()?"#c8f169":"#ff9b55";
+ ctx.globalAlpha=.17;
+ ctx.fillRect(475,260,250,45);
+ ctx.globalAlpha=1;
+
+ // Bridge alignment markers
+ ctx.strokeStyle="#c8f169";
+ ctx.setLineDash([5,6]);
+ ctx.strokeRect(475,260,250,45);
+ ctx.setLineDash([]);
+
+ // Micrometer mechanism
+ ctx.save();
+ ctx.translate(600,355);
+ ctx.rotate(time*.35);
+
+ ctx.strokeStyle="#c8f169";
+ ctx.lineWidth=4;
+ ctx.beginPath();
+ ctx.arc(0,0,39,0,Math.PI*2);
+ ctx.stroke();
+
+ for(let i=0;i<24;i++){
+  ctx.rotate(Math.PI/12);
+  ctx.strokeStyle="#d1dfac";
+  ctx.lineWidth=i%3===0?3:1;
+  ctx.beginPath();
+  ctx.moveTo(0,-32);
+  ctx.lineTo(0,-38);
+  ctx.stroke();
+ }
+ ctx.restore();
+
+ ctx.fillStyle="#c8f169";
+ ctx.font="bold 12px monospace";
+ ctx.fillText("MOMENTUM CRANK",535,420);
+
+ // Exit
+ ctx.fillStyle="#c8f169";
+ ctx.fillRect(965,225,12,52);
+ ctx.fillStyle="white";
+ ctx.font="bold 12px monospace";
+ ctx.fillText("EXIT",948,210);
+
+ // Water
+ const waterY=H-(water/100)*260;
+ ctx.fillStyle="rgba(47,151,160,.28)";
+ ctx.fillRect(0,waterY,W,H-waterY);
+
+ ctx.beginPath();
+ ctx.strokeStyle="#65d5d0";
+ ctx.lineWidth=2;
+ for(let x=0;x<=W;x+=8){
+  let y=waterY+Math.sin(x*.025+time*2.3)*4;
+  if(x===0)ctx.moveTo(x,y);
+  else ctx.lineTo(x,y);
+ }
+ ctx.stroke();
+
+ // Lower control levers
+ ctx.fillStyle=water>=70?"#ff6e64":"#c8f169";
+ ctx.fillRect(165,430,13,50);
+ ctx.fillRect(190,430,13,50);
+ ctx.fillRect(215,430,13,50);
+
+ ctx.fillStyle="#e8e5cf";
+ ctx.font="10px monospace";
+ ctx.fillText("CONTROL LEVERS",140,500);
+
+ if(water>=70){
+  ctx.fillStyle="#ff6e64";
+  ctx.font="bold 13px monospace";
+  ctx.fillText("SUBMERGED!",145,520);
+ }
+
+ // Stalling gust visual effect
+ if(gust){
+  ctx.fillStyle="#ff9b55";
+  ctx.font="bold 18px monospace";
+  ctx.fillText("! STALLING GUST",400,45);
+
+  for(let i=0;i<8;i++){
+   ctx.strokeStyle="rgba(255,155,85,.35)";
+   ctx.beginPath();
+   ctx.moveTo(100+i*120,170+Math.sin(time*8+i)*10);
+   ctx.lineTo(160+i*120,170+Math.sin(time*8+i)*10);
+   ctx.stroke();
+  }
+ }
+
+ // Marbles and trails
+ for(const m of marbles){
+  for(let i=0;i<m.trail.length;i++){
+   ctx.globalAlpha=i/m.trail.length*.35;
+   ctx.fillStyle="#d7f6a0";
+   ctx.beginPath();
+   ctx.arc(m.trail[i].x,m.trail[i].y,4,0,Math.PI*2);
+   ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  if(m.active){
+   const glow=ctx.createRadialGradient(m.x-4,m.y-5,2,m.x,m.y,16);
+   glow.addColorStop(0,"#fff");
+   glow.addColorStop(.4,"#edffcb");
+   glow.addColorStop(1,"#91b650");
+
+   ctx.fillStyle=glow;
+   ctx.beginPath();
+   ctx.arc(m.x,m.y,13,0,Math.PI*2);
+   ctx.fill();
+
+   ctx.strokeStyle="#e7f8b8";
+   ctx.stroke();
+  }
+ }
+
+ // Particle effects
+ for(const p of sparks){
+  ctx.globalAlpha=Math.max(0,p.life);
+  ctx.fillStyle=p.color;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,3,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.globalAlpha=1;
+
+ for(const p of particles){
+  ctx.globalAlpha=Math.max(0,p.life);
+  ctx.strokeStyle="#ffb06e";
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y);
+  ctx.lineTo(p.x+30,p.y);
+  ctx.stroke();
+ }
+ ctx.globalAlpha=1;
+
+ // Alignment HUD in canvas
+ ctx.fillStyle="#101c20";
+ ctx.fillRect(800,25,270,70);
+ ctx.strokeStyle="#566d60";
+ ctx.strokeRect(800,25,270,70);
+
+ ctx.fillStyle="#8da49a";
+ ctx.font="10px monospace";
+ ctx.fillText("MICROMETER CALIBRATION",818,45);
+
+ ctx.fillStyle=calibrated()?"#c8f169":"#ff9b55";
+ ctx.font="bold 23px monospace";
+ ctx.fillText(Math.round(dial)+" μm",818,76);
+
+ ctx.fillStyle="#a8b9ad";
+ ctx.font="10px monospace";
+ ctx.fillText("WIND-POWERED KINETIC SCULPTURE",30,40);
+
+ ctx.fillStyle="#82938b";
+ ctx.fillText("G1138 // ENGINEERING LAB",30,590);
+}
+
+// Initial scene
+reset();
+</script>
+</body>
+</html>
