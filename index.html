@@ -47,6 +47,19 @@ button:disabled{cursor:not-allowed}
 .game-shell{background:#111c21;border:1px solid var(--line);padding:10px;border-radius:10px;box-shadow:0 25px 80px #0008}
 .game-area{position:relative;overflow:hidden;border-radius:6px;background:#17262b}
 canvas{display:block;width:100%;height:auto;touch-action:none}
+/* Keep canvas interaction predictable on touch screens. */
+.game-area{touch-action:pan-y}
+@media(max-width:700px){
+ .game-shell{padding:6px}
+ .hud{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 3px}
+ .stat{padding:5px 7px}
+ .stat strong{font-size:12px}
+ .control-area{padding:13px 9px}
+ .dial{width:82px;height:82px}
+ .dial-inner{width:60px;height:60px}
+ .release-btn{width:100%;max-width:280px}
+ .panel{padding:14px}
+}
 .overlay{
  position:absolute;inset:0;background:#071015dc;
  backdrop-filter:blur(7px);display:flex;align-items:center;
@@ -205,7 +218,7 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
  </div>
 
  <div class="dial-control">
-  <button class="dial-btn" id="minus" onclick="turnDial(-1)" aria-label="Decrease micrometer setting">−</button>
+  <button class="dial-btn" id="minus" onclick="turnDial(-1)" onpointerdown="beginDialRepeat(-1)" onpointerup="endDialRepeat()" onpointerleave="endDialRepeat()" onpointercancel="endDialRepeat()" aria-label="Decrease micrometer setting">−</button>
   <div class="dial">
    <div class="dial-inner">
     <small>MICRONS</small>
@@ -213,7 +226,7 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
     <small id="dialStatus">UNLOCKED</small>
    </div>
   </div>
-  <button class="dial-btn" id="plus" onclick="turnDial(1)" aria-label="Increase micrometer setting">+</button>
+  <button class="dial-btn" id="plus" onclick="turnDial(1)" onpointerdown="beginDialRepeat(1)" onpointerup="endDialRepeat()" onpointerleave="endDialRepeat()" onpointercancel="endDialRepeat()" aria-label="Increase micrometer setting">+</button>
  </div>
 
  <div class="lever-area">
@@ -298,6 +311,24 @@ let soundEnabled=true;
 let audio=null;
 let gust=0;
 let animationTime=0;
+let dialRepeatTimer=null;
+let dialRepeatDirection=0;
+
+// Pointer hold repeats the micrometer adjustment for touch and mouse users.
+function beginDialRepeat(direction){
+ endDialRepeat();
+ if(!running||water>=70)return;
+ dialRepeatDirection=direction;
+ dialRepeatTimer=setInterval(()=>turnDial(dialRepeatDirection),110);
+}
+
+function endDialRepeat(){
+ if(dialRepeatTimer!==null){
+  clearInterval(dialRepeatTimer);
+  dialRepeatTimer=null;
+ }
+ dialRepeatDirection=0;
+}
 
 // Keep a separate personal best for each level on this device.
 function readBestTime(){
@@ -316,6 +347,7 @@ function formatTime(seconds){
 function cfg(){return levels[level]}
 
 function reset(){
+ endDialRepeat();
  running=false;
  paused=false;
  document.getElementById("pauseButton").disabled=true;
