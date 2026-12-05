@@ -138,6 +138,7 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
  </div>
  <div class="header-actions">
   <button class="small-btn" onclick="toggleSound()" id="soundButton">♪ SOUND</button>
+  <button class="small-btn" onclick="togglePause()" id="pauseButton" disabled>Ⅱ PAUSE</button>
   <button class="small-btn" onclick="restart()">↻ RESTART</button>
  </div>
 </header>
@@ -267,6 +268,7 @@ const levels={
 
 let level=1;
 let running=false;
+let paused=false;
 let finished=false;
 let success=false;
 let time=0;
@@ -289,6 +291,7 @@ function cfg(){return levels[level]}
 
 function reset(){
  running=false;
+ paused=false;
  finished=false;
  success=false;
  time=0;
@@ -377,6 +380,9 @@ function calibrated(){
 function startGame(){
  if(finished)return;
  running=true;
+ paused=false;
+ document.getElementById("pauseButton").disabled=false;
+ document.getElementById("pauseButton").textContent="Ⅱ PAUSE";
  document.getElementById("overlay").classList.add("hidden");
  last=performance.now();
  requestAnimationFrame(loop);
@@ -401,6 +407,21 @@ function mainAction(){
 }
 
 function restart(){reset()}
+
+function togglePause(){
+ if(finished)return;
+ if(running){
+  running=false;
+  paused=true;
+  document.getElementById("pauseButton").textContent="▶ RESUME";
+  document.getElementById("overlayTitle").textContent="SYSTEM PAUSED";
+  document.getElementById("overlayText").textContent="Your kinetic system is on hold. Resume when you are ready.";
+  document.getElementById("mainButton").textContent="RESUME →";
+  document.getElementById("overlay").classList.remove("hidden");
+ }else if(paused){
+  startGame();
+ }
+}
 
 function turnDial(direction){
  if(!running||water>=70)return;
@@ -448,6 +469,7 @@ window.addEventListener("keydown",e=>{
   else releaseMarble();
  }
  if(e.key.toLowerCase()==="r")reset();
+ if(e.key.toLowerCase()==="p")togglePause();
 });
 
 function tone(freq,duration){
@@ -612,7 +634,10 @@ function burst(x,y,color){
 
 function finish(ok,title,description){
  running=false;
+ paused=false;
  finished=true;
+ document.getElementById("pauseButton").disabled=true;
+ document.getElementById("pauseButton").textContent="Ⅱ PAUSE";
  success=ok;
 
  document.getElementById("overlayTitle").textContent=title;
