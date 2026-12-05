@@ -480,6 +480,7 @@ function restart(){reset()}
 function togglePause(){
  if(finished)return;
  if(running){
+  endDialRepeat();
   running=false;
   paused=true;
   document.getElementById("pauseButton").textContent="▶ RESUME";
@@ -527,6 +528,13 @@ function releaseMarble(){
  updateUI();
  tone(470,.08);
 }
+
+// Pause automatically when the player switches tabs or minimizes the game.
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden&&running){
+  togglePause();
+ }
+});
 
 window.addEventListener("keydown",e=>{
  if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
