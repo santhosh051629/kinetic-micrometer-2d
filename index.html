@@ -39,6 +39,11 @@ h1 span{color:var(--lime)}
  padding:10px 14px;border-radius:5px;
 }
 .small-btn:hover{border-color:var(--lime);color:var(--lime)}
+button:focus-visible{
+ outline:3px solid var(--cyan);
+ outline-offset:3px;
+}
+button:disabled{cursor:not-allowed}
 .game-shell{background:#111c21;border:1px solid var(--line);padding:10px;border-radius:10px;box-shadow:0 25px 80px #0008}
 .game-area{position:relative;overflow:hidden;border-radius:6px;background:#17262b}
 canvas{display:block;width:100%;height:auto;touch-action:none}
@@ -137,15 +142,15 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
   </div>
  </div>
  <div class="header-actions">
-  <button class="small-btn" onclick="toggleSound()" id="soundButton">♪ SOUND</button>
-  <button class="small-btn" onclick="togglePause()" id="pauseButton" disabled>Ⅱ PAUSE</button>
-  <button class="small-btn" onclick="restart()">↻ RESTART</button>
+  <button class="small-btn" onclick="toggleSound()" id="soundButton" aria-label="Toggle sound">♪ SOUND</button>
+  <button class="small-btn" onclick="togglePause()" id="pauseButton" aria-label="Pause or resume game" disabled>Ⅱ PAUSE</button>
+  <button class="small-btn" onclick="restart()" aria-label="Restart current level">↻ RESTART</button>
  </div>
 </header>
 
 <section class="game-shell">
  <div class="game-area">
-  <canvas id="game" width="1100" height="620"></canvas>
+  <canvas id="game" width="1100" height="620" role="img" aria-label="Kinetic Micrometer game arena showing a mechanical bridge, wind turbines, water level, and rolling marbles"></canvas>
   <div class="overlay" id="overlay">
    <div class="dialog">
     <div class="eyebrow">G1138 • KINETIC SYSTEMS LAB</div>
@@ -229,6 +234,9 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
    <li><span>02</span> Keep the micrometer inside the green calibration zone.</li>
    <li><span>03</span> Rising water can submerge the lower control levers.</li>
    <li><span>04</span> Level 2 has stalling gust lulls every ten seconds.</li>
+   <li><span>05</span> Keyboard: ← / → adjust the micrometer; SPACE releases a marble.</li>
+   <li><span>06</span> Press P or ESC to pause; press ENTER to start or resume.</li>
+   <li><span>07</span> Press R at any time to restart the current level.</li>
   </ul>
  </article>
 </section>
