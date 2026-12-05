@@ -292,6 +292,8 @@ function cfg(){return levels[level]}
 function reset(){
  running=false;
  paused=false;
+ document.getElementById("pauseButton").disabled=true;
+ document.getElementById("pauseButton").textContent="Ⅱ PAUSE";
  finished=false;
  success=false;
  time=0;
@@ -470,6 +472,11 @@ window.addEventListener("keydown",e=>{
  }
  if(e.key.toLowerCase()==="r")reset();
  if(e.key.toLowerCase()==="p")togglePause();
+ if(e.key==="Escape"&&running)togglePause();
+ if(e.key==="Enter"&&!document.getElementById("overlay").classList.contains("hidden")){
+  e.preventDefault();
+  mainAction();
+ }
 });
 
 function tone(freq,duration){
