@@ -222,7 +222,7 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
  </div>
 
  <div class="dial-control">
-  <button class="dial-btn" id="minus" onclick="turnDial(-1)" onpointerdown="beginDialRepeat(-1)" onpointerup="endDialRepeat()" onpointerleave="endDialRepeat()" onpointercancel="endDialRepeat()" aria-label="Decrease micrometer setting">−</button>
+  <button class="dial-btn" id="minus" onpointerdown="beginDialRepeat(-1)" onpointerup="endDialRepeat()" onpointerleave="endDialRepeat()" onpointercancel="endDialRepeat()" oncontextmenu="event.preventDefault()" aria-label="Decrease micrometer setting">−</button>
   <div class="dial">
    <div class="dial-inner">
     <small>MICRONS</small>
@@ -230,7 +230,7 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
     <small id="dialStatus">UNLOCKED</small>
    </div>
   </div>
-  <button class="dial-btn" id="plus" onclick="turnDial(1)" onpointerdown="beginDialRepeat(1)" onpointerup="endDialRepeat()" onpointerleave="endDialRepeat()" onpointercancel="endDialRepeat()" aria-label="Increase micrometer setting">+</button>
+  <button class="dial-btn" id="plus" onpointerdown="beginDialRepeat(1)" onpointerup="endDialRepeat()" onpointerleave="endDialRepeat()" onpointercancel="endDialRepeat()" oncontextmenu="event.preventDefault()" aria-label="Increase micrometer setting">+</button>
  </div>
 
  <div class="lever-area">
@@ -324,6 +324,8 @@ function beginDialRepeat(direction){
  endDialRepeat();
  if(!running||water>=70)return;
  dialRepeatDirection=direction;
+ // Apply one immediate step; the interval handles continued holding.
+ turnDial(direction);
  dialRepeatTimer=setInterval(()=>turnDial(dialRepeatDirection),110);
 }
 
