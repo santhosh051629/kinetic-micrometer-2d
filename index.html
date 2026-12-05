@@ -356,6 +356,7 @@ function cfg(){return levels[level]}
 function reset(){
  endDialRepeat();
  if(audio&&audio.state==="suspended"){audio.resume().catch(()=>{});}
+ document.getElementById("overlay").classList.add("hidden");
  running=false;
  paused=false;
  document.getElementById("pauseButton").disabled=true;
@@ -731,6 +732,7 @@ function burst(x,y,color){
 }
 
 function finish(ok,title,description){
+ endDialRepeat();
  running=false;
  if(ok){
   const previous=readBestTime();
