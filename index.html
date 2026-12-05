@@ -63,7 +63,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
  box-shadow:0 4px 0 #77933b;
 }
 .primary:hover{transform:translateY(-2px)}
-.hud{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:14px 5px 5px}
+.hud{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:14px 5px 5px}
 .stat{padding:5px 13px;border-right:1px solid var(--line)}
 .stat small{display:block;font:9px 'DM Mono';color:var(--muted);margin-bottom:5px}
 .stat strong{font:600 14px 'DM Mono';color:var(--lime)}
@@ -188,6 +188,10 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
    <small>ELAPSED TIME</small>
    <strong id="timeText" aria-live="off">00:00</strong>
   </div>
+  <div class="stat">
+   <small>LEVEL BEST</small>
+   <strong id="bestText" aria-live="off">--:--</strong>
+  </div>
  </div>
 </section>
 
@@ -295,6 +299,20 @@ let audio=null;
 let gust=0;
 let animationTime=0;
 
+// Keep a separate personal best for each level on this device.
+function readBestTime(){
+ try{
+  const value=Number(localStorage.getItem("kineticMicrometerBest"+level));
+  return Number.isFinite(value)&&value>0?value:null;
+ }catch(e){return null;}
+}
+
+function formatTime(seconds){
+ if(seconds===null||!Number.isFinite(seconds))return "--:--";
+ return String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+  String(Math.floor(seconds%60)).padStart(2,"0");
+}
+
 function cfg(){return levels[level]}
 
 function reset(){
@@ -359,9 +377,8 @@ function updateUI(){
  document.getElementById("dialStatus").style.color=
   calibrated()?"#c8f169":"#ff9b55";
 
- document.getElementById("timeText").textContent=
-  String(Math.floor(time/60)).padStart(2,"0")+":"+
-  String(Math.floor(time%60)).padStart(2,"0");
+ document.getElementById("timeText").textContent=formatTime(time);
+ document.getElementById("bestText").textContent=formatTime(readBestTime());
 
  const submerged=water>=70;
 
@@ -650,6 +667,13 @@ function burst(x,y,color){
 
 function finish(ok,title,description){
  running=false;
+ if(ok){
+  const previous=readBestTime();
+  if(previous===null||time<previous){
+   try{localStorage.setItem("kineticMicrometerBest"+level,String(time));}catch(e){}
+  }
+  updateUI();
+ }
  paused=false;
  finished=true;
  document.getElementById("pauseButton").disabled=true;
