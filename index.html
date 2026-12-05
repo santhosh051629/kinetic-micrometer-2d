@@ -142,7 +142,7 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
   </div>
  </div>
  <div class="header-actions">
-  <button class="small-btn" onclick="toggleSound()" id="soundButton" aria-label="Toggle sound">♪ SOUND</button>
+  <button class="small-btn" onclick="toggleSound()" id="soundButton" aria-label="Toggle sound" aria-pressed="true">♪ SOUND</button>
   <button class="small-btn" onclick="togglePause()" id="pauseButton" aria-label="Pause or resume game" disabled>Ⅱ PAUSE</button>
   <button class="small-btn" onclick="restart()" aria-label="Restart current level">↻ RESTART</button>
  </div>
@@ -168,25 +168,25 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
  <div class="hud">
   <div class="stat">
    <small>LEVEL</small>
-   <strong id="levelText">01 / 02</strong>
+   <strong id="levelText" aria-live="polite">01 / 02</strong>
   </div>
   <div class="stat">
    <small>MARBLES SAVED</small>
-   <strong id="marbleText">0 / 3</strong>
+   <strong id="marbleText" aria-live="polite">0 / 3</strong>
   </div>
   <div class="stat">
    <small>WATER LEVEL</small>
-   <strong id="waterText">LOW</strong>
+   <strong id="waterText" aria-live="polite">LOW</strong>
    <div class="meter"><div id="waterMeter"></div></div>
   </div>
   <div class="stat">
    <small>WIND POWER</small>
-   <strong id="windText">100%</strong>
+   <strong id="windText" aria-live="polite">100%</strong>
    <div class="meter"><div id="windMeter"></div></div>
   </div>
   <div class="stat">
    <small>ELAPSED TIME</small>
-   <strong id="timeText">00:00</strong>
+   <strong id="timeText" aria-live="off">00:00</strong>
   </div>
  </div>
 </section>
@@ -201,7 +201,7 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
  </div>
 
  <div class="dial-control">
-  <button class="dial-btn" id="minus" onclick="turnDial(-1)">−</button>
+  <button class="dial-btn" id="minus" onclick="turnDial(-1)" aria-label="Decrease micrometer setting">−</button>
   <div class="dial">
    <div class="dial-inner">
     <small>MICRONS</small>
@@ -209,11 +209,11 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
     <small id="dialStatus">UNLOCKED</small>
    </div>
   </div>
-  <button class="dial-btn" id="plus" onclick="turnDial(1)">+</button>
+  <button class="dial-btn" id="plus" onclick="turnDial(1)" aria-label="Increase micrometer setting">+</button>
  </div>
 
  <div class="lever-area">
-  <button class="release-btn" id="release" onclick="releaseMarble()">RELEASE MARBLE →</button>
+  <button class="release-btn" id="release" onclick="releaseMarble()" aria-label="Release the next marble">RELEASE MARBLE →</button>
   <div class="control-desc" id="leverStatus">CONTROL LEVER ACTIVE</div>
  </div>
 </section>
@@ -507,6 +507,7 @@ function toggleSound(){
  soundEnabled=!soundEnabled;
  document.getElementById("soundButton").textContent=
   soundEnabled?"♪ SOUND":"× SOUND";
+ document.getElementById("soundButton").setAttribute("aria-pressed",String(soundEnabled));
 }
 
 function loop(now){
