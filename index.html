@@ -205,6 +205,10 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
    <small>LEVEL BEST</small>
    <strong id="bestText" aria-live="off">--:--</strong>
   </div>
+  <div class="stat">
+   <small>ACCURACY</small>
+   <strong id="accuracyText" aria-live="off">100%</strong>
+  </div>
  </div>
 </section>
 
@@ -307,6 +311,7 @@ let sparks=[];
 let particles=[];
 let delivered=0;
 let released=0;
+let failed=0;
 let soundEnabled=true;
 let audio=null;
 let gust=0;
@@ -361,6 +366,7 @@ function reset(){
  dialVelocity=0;
  delivered=0;
  released=0;
+ failed=0;
  gust=0;
  marbles=[];
  sparks=[];
@@ -387,6 +393,10 @@ function updateUI(){
 
  document.getElementById("marbleText").textContent=
   delivered+" / "+cfg().count;
+
+ const attempts=delivered+failed;
+ const accuracy=attempts===0?100:Math.round((delivered/attempts)*100);
+ document.getElementById("accuracyText").textContent=accuracy+"%";
 
  document.getElementById("dialValue").textContent=
   Math.round(dial);
@@ -642,6 +652,7 @@ function update(dt){
   if(m.y>440||m.x>820&&!aligned){
    m.active=false;
    m.fallen=true;
+   failed++;
    burst(m.x,m.y,"#ff6e64");
    tone(130,.2);
    continue;
@@ -680,7 +691,7 @@ function update(dt){
   if(delivered===c.count){
    finish(true,"CALIBRATION COMPLETE","Every marble crossed the bridge successfully.");
   }else{
-   finish(false,"BRIDGE FAILURE","Some marbles fell. Improve your micrometer alignment.");
+   finish(false,"BRIDGE FAILURE","Some marbles fell. Final marble accuracy: "+Math.round((delivered/(delivered+failed))*100)+"%. Improve your micrometer alignment.");
   }
  }
 }
