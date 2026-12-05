@@ -355,6 +355,7 @@ function cfg(){return levels[level]}
 
 function reset(){
  endDialRepeat();
+ if(audio&&audio.state==="suspended"){audio.resume().catch(()=>{});}
  running=false;
  paused=false;
  document.getElementById("pauseButton").disabled=true;
@@ -450,6 +451,7 @@ function calibrated(){
 
 function startGame(){
  if(finished)return;
+ resumeAudio();
  running=true;
  paused=false;
  document.getElementById("pauseButton").disabled=false;
@@ -556,6 +558,15 @@ window.addEventListener("keydown",e=>{
  }
 });
 
+// Resume the audio context after a user gesture when supported by the browser.
+function resumeAudio(){
+ if(!soundEnabled)return;
+ try{
+  if(!audio)audio=new AudioContext();
+  if(audio.state==="suspended")audio.resume().catch(()=>{});
+ }catch(e){}
+}
+
 function tone(freq,duration){
  if(!soundEnabled)return;
  try{
@@ -574,6 +585,7 @@ function tone(freq,duration){
 
 function toggleSound(){
  soundEnabled=!soundEnabled;
+ if(soundEnabled)resumeAudio();
  document.getElementById("soundButton").textContent=
   soundEnabled?"♪ SOUND":"× SOUND";
  document.getElementById("soundButton").setAttribute("aria-pressed",String(soundEnabled));
