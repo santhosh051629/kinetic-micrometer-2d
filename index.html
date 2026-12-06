@@ -770,8 +770,9 @@ function finish(ok,title,description){
   if(previous===null||time<previous){
    try{localStorage.setItem("kineticMicrometerBest"+level,String(time));}catch(e){}
   }
-  updateUI();
  }
+ // Refresh the HUD after saving records, including after an unsuccessful run.
+ updateUI();
  paused=false;
  finished=true;
  document.getElementById("pauseButton").disabled=true;
