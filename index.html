@@ -76,7 +76,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
  box-shadow:0 4px 0 #77933b;
 }
 .primary:hover{transform:translateY(-2px)}
-.hud{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:14px 5px 5px}
+.hud{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:14px 5px 5px}
 .stat{padding:5px 13px;border-right:1px solid var(--line)}
 .stat small{display:block;font:9px 'DM Mono';color:var(--muted);margin-bottom:5px}
 .stat strong{font:600 14px 'DM Mono';color:var(--lime)}
@@ -345,7 +345,7 @@ function readBestTime(){
  }catch(e){return null;}
 }
 
-function formatTime(seconds){
+function readBestAccuracy(){\n try{\n  const value=Number(localStorage.getItem("kineticMicrometerBestAccuracy"+level));\n  return Number.isFinite(value)&&value>=0&&value<=100?value:null;\n }catch(e){return null;}\n}\n\nfunction formatTime(seconds){
  if(seconds===null||!Number.isFinite(seconds))return "--:--";
  return String(Math.floor(seconds/60)).padStart(2,"0")+":"+
   String(Math.floor(seconds%60)).padStart(2,"0");
@@ -400,7 +400,7 @@ function updateUI(){
 
  const attempts=delivered+failed;
  const accuracy=attempts===0?100:Math.round((delivered/attempts)*100);
- document.getElementById("accuracyText").textContent=accuracy+"%";
+ document.getElementById("accuracyText").textContent=accuracy+"%";\n const bestAccuracy=readBestAccuracy();\n document.getElementById("bestAccuracyText").textContent=bestAccuracy===null?"--%":bestAccuracy+"%";
 
  document.getElementById("dialValue").textContent=
   Math.round(dial);
