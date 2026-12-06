@@ -209,6 +209,10 @@ footer{display:flex;justify-content:space-between;color:#647776;font:9px 'DM Mon
    <small>ACCURACY</small>
    <strong id="accuracyText" aria-live="off">100%</strong>
   </div>
+  <div class="stat">
+   <small>BEST ACCURACY</small>
+   <strong id="bestAccuracyText" aria-live="off">--%</strong>
+  </div>
  </div>
 </section>
 
@@ -345,7 +349,14 @@ function readBestTime(){
  }catch(e){return null;}
 }
 
-function readBestAccuracy(){\n try{\n  const value=Number(localStorage.getItem("kineticMicrometerBestAccuracy"+level));\n  return Number.isFinite(value)&&value>=0&&value<=100?value:null;\n }catch(e){return null;}\n}\n\nfunction formatTime(seconds){
+function readBestAccuracy(){
+ try{
+  const value=Number(localStorage.getItem("kineticMicrometerBestAccuracy"+level));
+  return Number.isFinite(value)&&value>=0&&value<=100?value:null;
+ }catch(e){return null;}
+}
+
+function formatTime(seconds){
  if(seconds===null||!Number.isFinite(seconds))return "--:--";
  return String(Math.floor(seconds/60)).padStart(2,"0")+":"+
   String(Math.floor(seconds%60)).padStart(2,"0");
@@ -400,7 +411,11 @@ function updateUI(){
 
  const attempts=delivered+failed;
  const accuracy=attempts===0?100:Math.round((delivered/attempts)*100);
- document.getElementById("accuracyText").textContent=accuracy+"%";\n const bestAccuracy=readBestAccuracy();\n document.getElementById("bestAccuracyText").textContent=bestAccuracy===null?"--%":bestAccuracy+"%";
+ document.getElementById("accuracyText").textContent=accuracy+"%";
+ const bestAccuracy=readBestAccuracy();
+ document.getElementById("bestAccuracyText").textContent=bestAccuracy===null?"--%":bestAccuracy+"%";
+ const bestAccuracy=readBestAccuracy();
+ document.getElementById("bestAccuracyText").textContent=bestAccuracy===null?"--%":bestAccuracy+"%";
 
  document.getElementById("dialValue").textContent=
   Math.round(dial);
@@ -744,6 +759,14 @@ function burst(x,y,color){
 function finish(ok,title,description){
  endDialRepeat();
  running=false;
+ const attempts=delivered+failed;
+ if(attempts>0){
+  const accuracy=Math.round((delivered/attempts)*100);
+  const previousAccuracy=readBestAccuracy();
+  if(previousAccuracy===null||accuracy>previousAccuracy){
+   try{localStorage.setItem("kineticMicrometerBestAccuracy"+level,String(accuracy));}catch(e){}
+  }
+ }
  if(ok){
   const previous=readBestTime();
   if(previous===null||time<previous){
