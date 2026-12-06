@@ -562,7 +562,7 @@ window.addEventListener("keydown",e=>{
  }
  if(e.key.toLowerCase()==="r")reset();
  if(e.key.toLowerCase()==="p")togglePause();
- if(e.key==="Escape"&&running)togglePause();
+ if(e.key==="Escape"&&(running||paused))togglePause();
  if(e.key==="Enter"&&!document.getElementById("overlay").classList.contains("hidden")){
   e.preventDefault();
   mainAction();
