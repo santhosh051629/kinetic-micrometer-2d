@@ -547,6 +547,11 @@ window.addEventListener("keydown",e=>{
  if(e.target instanceof HTMLElement &&
     e.target.closest("button,input,textarea,select,[contenteditable='true']"))return;
 
+ // Ignore held-key repeats for one-shot actions so P cannot rapidly
+ // pause/resume, R cannot repeatedly reset, and SPACE cannot auto-release.
+ if(e.repeat && [" ","Enter","Escape","p","P","r","R"].includes(e.key))return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+
  if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
 
  if(e.key==="ArrowLeft")turnDial(-1);
