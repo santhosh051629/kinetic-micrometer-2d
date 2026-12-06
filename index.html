@@ -542,6 +542,11 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 window.addEventListener("keydown",e=>{
+ // Let focused buttons and form controls handle their own keyboard activation.
+ // This prevents SPACE on SOUND/PAUSE/RESTART from also releasing a marble.
+ if(e.target instanceof HTMLElement &&
+    e.target.closest("button,input,textarea,select,[contenteditable='true']"))return;
+
  if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
 
  if(e.key==="ArrowLeft")turnDial(-1);
